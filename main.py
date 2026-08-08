@@ -1,8 +1,5 @@
 import os
-
-restaurantes = [{"nome": "Casa da Pizza", "categoria": "Pizza", "ativo": False},
-                {"nome": "Churrascaria do João", "categoria": "Churrasco", "ativo": True},
-                {"nome": "Sushi Master", "categoria": "Japonês", "ativo": False}]
+from restaurante import restaurantes, cadastrar, alterar_status
 
 def exibir_nome_programa():
     print("""
@@ -20,17 +17,6 @@ def exibir_menu():
     print("3. Alterar status do restaurante")
     print("4. Sair\n")
 
-def finalizar_app():
-    exibir_subtitulo("Finalizando o app")
-
-def voltar_menu():
-    input("\nDigite uma tecla para voltar ao menu principal ")
-    main()
-
-def opcao_invalida():
-    print("Opção inválida, tente novamente\n")
-    voltar_menu()
-
 def exibir_subtitulo(texto):
     os.system("cls")
     linha = "-" * (len(texto))
@@ -40,20 +26,13 @@ def exibir_subtitulo(texto):
     print()
 
 def cadastrar_restaurante():
-    """
-    Essa função é responsável por cadastrar um novo restaurante
-    Input:
-    - Nome do restaurante
-    - Categoria
-    Output:
-    - Adiciona um novo restaurante à lista de restaurantes
-    """
     exibir_subtitulo("Cadastrar restaurante")
+
     nome_restaurante = input("Digite o nome do restaurante: ")
     categoria = input(f"Digite a categoria do restaurante {nome_restaurante}: ")
-    dados_restaurante = {"nome": nome_restaurante, "categoria": categoria, "ativo": False}
-    restaurantes.append(dados_restaurante)
+    cadastrar(nome_restaurante, categoria)
     print(f"O restaurante {nome_restaurante} foi cadastrado com sucesso!")
+
     voltar_menu()
 
 def listar_restaurantes():
@@ -67,22 +46,45 @@ def listar_restaurantes():
         ativo = "Ativado" if restaurante["ativo"] else "Desativado"
 
         print(f"- {nome_restaurante.ljust(20)} | {categoria.ljust(20)} | {ativo}")
+
     voltar_menu()
 
 def alterar_status_restaurante():
     exibir_subtitulo("Alterar status do restaurante")
+
     nome_restaurante = input("Digite o nome do restaurante que deseja alterar o status: ")
 
-    restaurante_encontrado = False
-    for restaurante in restaurantes:
-        if nome_restaurante == restaurante["nome"]:
-            restaurante_encontrado = True
-            restaurante["ativo"] = not restaurante["ativo"]
-            mensagem_status = f"O restaurante {nome_restaurante} foi ativado com sucesso!" if restaurante["ativo"] else f"O restaurante {nome_restaurante} foi desativado com sucesso!"
-            print(mensagem_status)
-    if not restaurante_encontrado:
+    restaurante_encontrado = alterar_status(nome_restaurante)
+
+    if restaurante_encontrado:
+        # O "next" é usado para pegar o primeiro item que satisfaz a condição, caso contrário, ele gera um erro.
+        restaurante = next(
+            restaurante
+            for restaurante in restaurantes
+            if restaurante["nome"] == nome_restaurante
+        )
+
+        if restaurante["ativo"]:
+            mensagem_status = (f"O restaurante {nome_restaurante} foi ativado com sucesso!")
+        else:
+            mensagem_status = (f"O restaurante {nome_restaurante} foi desativado com sucesso!")
+
+        print(mensagem_status)
+
+    else:
         print(f"O restaurante {nome_restaurante} não foi encontrado.")
 
+    voltar_menu()
+
+def finalizar_app():
+    exibir_subtitulo("Finalizando o app")
+
+def voltar_menu():
+    input("\nDigite uma tecla para voltar ao menu principal ")
+    main()
+
+def opcao_invalida():
+    print("Opção inválida, tente novamente\n")
     voltar_menu()
 
 def escolher_opcao():
@@ -100,7 +102,7 @@ def escolher_opcao():
                 finalizar_app()
             case _:
                 opcao_invalida()
-    except:
+    except ValueError:
         opcao_invalida()
 
 def main():
